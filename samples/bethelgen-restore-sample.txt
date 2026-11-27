@@ -1,0 +1,19 @@
+Available backups:
+  1) bethelgen-backup-2026-11-26_192057.tar.gz
+Number of the backup to restore: ==> 1/6 Checking the backup bethelgen-backup-2026-11-26_192057.tar.gz
+The backup is readable and complete.
+This REPLACES the current application files and database. Type YES to continue: ==> 2/6 Stopping Apache so no one changes data during the restore
+==> 3/6 Restoring application files to /var/www/bethelgen
+==> 4/6 Restoring database bethel_portal
+==> 5/6 Confirming the restored data matches the backup
+Files    : match the backup (tar -dzf)
+Database : matches the backup (diff of the two database dumps)
+           users: 3 rows
+           products: 6 rows
+           applications: 0 rows
+           documents: 0 rows
+           audit_logs: 0 rows
+==> 6/6 Starting Apache and checking the portal
+Portal   : HTTP 200
+
+SUCCESS: restored from bethelgen-backup-2026-11-26_192057.tar.gz and verified.

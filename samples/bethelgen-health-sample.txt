@@ -1,0 +1,32 @@
+==============================================
+ BethelGen Health Report
+==============================================
+Server : bethelgen-server
+Date   : 2026-11-26 20:17:22
+Uptime : up 2 hours, 42 minutes
+
+---- CPU load ----
+CPU cores               : 2
+Load average (1, 5, 15m): 0.08 0.04 0.03
+
+---- Memory (free -h) ----
+Memory used: 24% (491 MB of 1967 MB)
+               total        used        free      shared  buff/cache   available
+Mem:           1.9Gi       491Mi       174Mi        16Mi       1.5Gi       1.4Gi
+Swap:          2.0Gi       268Ki       2.0Gi
+
+---- Disk use (df -h) ----
+Root filesystem used: 22%
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2        30G  6.0G   22G  22% /
+
+---- Services ----
+apache2 : running
+mariadb : running
+portal  : answering (HTTP 200)
+app->db : connected
+
+---- Summary ----
+OVERALL: HEALTHY
+
+Report saved: /root/bethelgen-reports/bethelgen-health-2026-11-26_201722.txt

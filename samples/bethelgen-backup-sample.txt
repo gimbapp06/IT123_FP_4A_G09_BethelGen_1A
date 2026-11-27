@@ -1,0 +1,11 @@
+==> 1/4 Dumping database bethel_portal
+Dumped 19 tables.
+==> 2/4 Archiving application files, uploads and database dump
+==> 3/4 Verifying the archive
+Archive is readable, complete, and matches the originals (tar -dzf).
+==> 4/4 Done
+
+SUCCESS: backup created and verified.
+File    : /backup/bethelgen/bethelgen-backup-2026-11-26_192057.tar.gz
+Size    : 6.4M
+Members : 6701

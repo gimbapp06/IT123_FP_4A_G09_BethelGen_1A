@@ -1,0 +1,3 @@
+OK: disk use on / is 22%, at or below the threshold of 80% (22G free).
+WARNING: disk use on / is 22%, above the threshold of 10%. Only 22G free.
+Action : delete old backups in /backup/bethelgen or add disk space.

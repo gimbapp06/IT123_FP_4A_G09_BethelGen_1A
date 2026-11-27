@@ -1,0 +1,35 @@
+==============================================
+ BethelGen Log Summary for 2026-11-26
+==============================================
+Server : bethelgen-server
+Made   : 2026-11-26 20:57:38
+
+---- Summary ----
+Application errors          : 3
+Application warnings        : 0
+Failed portal logins        : 3
+Account lockouts            : 0
+Failed SSH logins (system)  : 1
+Failed sudo logins (system) : 3
+
+---- Application errors and warnings (/var/www/bethelgen/storage/logs/laravel.log) ----
+(latest 20 at most)
+[2026-11-26 20:14:04] production.ERROR: SQLSTATE[HY000] [2002] No such file or directory (Connection: mysql, SQL: select table_name as `name`, (data_length + index_length) as `size`, table_comment as 
+[2026-11-26 20:42:31] production.ERROR: SQLSTATE[HY000] [2002] No such file or directory (Connection: mysql, SQL: select * from `users` where `email` = admin@bethelgen.com limit 1) {"exception":"[obje
+[2026-11-26 20:42:34] production.ERROR: SQLSTATE[HY000] [2002] No such file or directory (Connection: mysql, SQL: select * from `users` where `email` = admin@bethelgen.com limit 1) {"exception":"[obje
+
+---- Failed logins and lockouts (audit_logs table) ----
+(latest 20 at most)
+2026-11-26 20:36:22 | auth.login.failed | 10.0.2.2 | Failed login attempt for staff@bethelgen.com (role: branch).
+2026-11-26 20:36:33 | auth.login.failed | 10.0.2.2 | Failed login attempt for staff@bethelgen.com (role: branch).
+2026-11-26 20:36:44 | auth.login.failed | 10.0.2.2 | Failed login attempt for admin@bethelgen.com (role: branch).
+
+---- Failed system logins (/var/log/auth.log) ----
+(latest 20 at most)
+2026-11-26T20:37:36.005420+08:00 bethelgen-server sshd[29627]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.0.2.2  user=kim
+2026-11-26T20:37:38.015339+08:00 bethelgen-server sshd[29627]: Failed password for kim from 10.0.2.2 port 55795 ssh2
+2026-11-26T20:38:26.939955+08:00 bethelgen-server sudo: pam_unix(sudo:auth): authentication failure; logname=kim uid=1000 euid=0 tty=/dev/pts/1 ruser=kim rhost=  user=kim
+2026-11-26T20:40:35.901191+08:00 bethelgen-server sudo: pam_unix(sudo:auth): authentication failure; logname=kim uid=1000 euid=0 tty=/dev/pts/1 ruser=kim rhost=  user=kim
+2026-11-26T20:41:08.643262+08:00 bethelgen-server sudo: pam_unix(sudo:auth): authentication failure; logname=kim uid=1000 euid=0 tty=/dev/pts/1 ruser=kim rhost=  user=kim
+
+Report saved: /root/bethelgen-reports/bethelgen-logsummary-2026-11-26-made-2026-11-26_205738.txt

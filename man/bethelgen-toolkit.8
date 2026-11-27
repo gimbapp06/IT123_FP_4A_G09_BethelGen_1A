@@ -1,0 +1,216 @@
+.TH BETHELGEN-TOOLKIT 8 "November 2026" "Group 09" "BethelGen Administration"
+.SH NAME
+bethelgen-toolkit \- administration scripts for the BethelGen Client Services Portal
+.SH SYNOPSIS
+.B bethelgen-install.sh
+[\-\-help] RELEASE_ARCHIVE
+.br
+.B bethelgen-backup.sh
+[\-\-help] [DESTINATION]
+.br
+.B bethelgen-restore.sh
+[\-\-help] [BACKUP_FILE]
+.br
+.B bethelgen-logsummary.sh
+[\-\-help] [DATE]
+.br
+.B bethelgen-health.sh
+[\-\-help]
+.br
+.B bethelgen-diskalert.sh
+[\-\-help] THRESHOLD [MOUNT_POINT]
+.SH DESCRIPTION
+The BethelGen toolkit is a set of six Bash scripts for the system
+administrator of the BethelGen Client Services Portal, the web portal of
+Bethel General Insurance and Surety Corporation, Legazpi Branch. The portal
+runs on Ubuntu Server 24.04 LTS with Apache, PHP 8.3 (Laravel 10) and
+MariaDB. The toolkit installs the portal on a clean server, protects its
+data with verified backups and tested restores, summarizes important log
+events, and reports the health and disk use of the server.
+.PP
+The scripts are installed in
+.I /usr/local/sbin
+(owner root, mode 755). Every script except
+.B bethelgen-diskalert.sh
+must be run as root with
+.BR sudo ;
+it checks this and refuses to run otherwise. Every script prints a usage
+message with
+.BR \-\-help .
+No script contains a password: the database settings are read from
+.IR /etc/bethelgen/db-pw.conf ,
+which the administrator creates before installing (see FILES).
+.SH COMMANDS
+.TP
+.B bethelgen-install.sh RELEASE_ARCHIVE
+Installs the portal on a clean server in nine steps: installs Apache,
+MariaDB and PHP 8.3 with the needed extensions; extracts RELEASE_ARCHIVE
+(for example
+.IR bethelgen-release.tar.gz )
+to
+.I /var/www/bethelgen
+and verifies it with
+.BR "tar \-dzf" ;
+sets ownership (code root:www-data, storage and bootstrap/cache
+www-data:www-data) and permissions (directories 750, files 640); creates the
+database and its user; writes the
+.I .env
+file (mode 640); creates the tables and test data; creates the public
+storage link; configures the Apache site; and finally checks that both
+services run, the home page answers HTTP 200, and Laravel reaches the
+database. It prints SUCCESS or FAILURE. It refuses to run if
+.I /var/www/bethelgen
+already exists.
+.TP
+.B bethelgen-backup.sh [DESTINATION]
+Dumps the database with
+.BR mysqldump ,
+then archives and compresses it with the application files and uploaded
+documents into one dated file named
+.IR bethelgen-backup-YYYY-MM-DD_HHMMSS.tar.gz .
+It verifies the archive: readable
+.RB ( "tar \-tzf" ),
+complete (database dump and application files inside), and identical to
+the originals
+.RB ( "tar \-dzf" ).
+DESTINATION defaults to
+.IR /backup/bethelgen .
+The folder is mode 700 and each backup is mode 600.
+.TP
+.B bethelgen-restore.sh [BACKUP_FILE]
+Restores the application files and the database from a backup. Without
+BACKUP_FILE, it lists the backups in
+.I /backup/bethelgen
+and asks for the number of the one to restore. It always asks the user to
+type YES before changing anything. It stops Apache, restores the files and
+the database, then confirms the result two ways: the files with
+.B "tar \-dzf"
+and the database by comparing a new dump with the dump in the backup
+.RB ( diff ).
+It prints the row counts of key tables, starts Apache, and checks that the
+portal answers.
+.TP
+.B bethelgen-logsummary.sh [DATE]
+Extracts the important events of one day (default: today; format
+YYYY-MM-DD) into a dated report: errors and warnings from the Laravel log,
+failed logins and lockouts from the portal's
+.I audit_logs
+table, and failed SSH and sudo logins from
+.IR /var/log/auth.log .
+The report starts with a summary of counts.
+.TP
+.B bethelgen-health.sh
+Reports in one readable report the CPU load, memory use
+.RB ( free ),
+disk use
+.RB ( df ),
+whether the apache2 and mariadb services are running, whether the portal
+answers, and whether Laravel can reach the database. It ends with HEALTHY
+or the number of problems found.
+.TP
+.B bethelgen-diskalert.sh THRESHOLD [MOUNT_POINT]
+Warns clearly when disk use on MOUNT_POINT (default: /) is above THRESHOLD
+percent (1 to 99), and exits with status 5. Otherwise it prints OK and
+exits with status 0. It does not need root.
+.SH EXAMPLES
+Install the portal on a clean server:
+.PP
+.RS
+.B sudo bethelgen-install.sh /home/kim/bethelgen-release.tar.gz
+.RE
+.PP
+Make a backup in the default folder, then restore one chosen from a list:
+.PP
+.RS
+.B sudo bethelgen-backup.sh
+.br
+.B sudo bethelgen-restore.sh
+.RE
+.PP
+Summarize the events of 26 November 2026:
+.PP
+.RS
+.B sudo bethelgen-logsummary.sh 2026-11-26
+.RE
+.PP
+Check the server's health, and warn if the root filesystem is above 80%:
+.PP
+.RS
+.B sudo bethelgen-health.sh
+.br
+.B bethelgen-diskalert.sh 80
+.RE
+.SH FILES
+.TP
+.I /usr/local/sbin/bethelgen-*.sh
+The six scripts (owner root, mode 755).
+.TP
+.I /etc/bethelgen/db-pw.conf
+Database settings read by the scripts: DB_NAME, DB_USER and DB_PASS. Created
+by the administrator before installing. Must be owned by root with mode 600
+inside the folder
+.I /etc/bethelgen
+(mode 700); the scripts refuse to run otherwise.
+.TP
+.I /var/www/bethelgen
+The application. Its web root is
+.IR /var/www/bethelgen/public .
+.TP
+.I /var/www/bethelgen/.env
+The application's configuration (owner root, group www-data, mode 640).
+.TP
+.I /var/www/bethelgen/storage/logs/laravel.log
+The application log, read by bethelgen-logsummary.sh.
+.TP
+.I /etc/apache2/sites-available/bethelgen.conf
+The Apache site written by bethelgen-install.sh.
+.TP
+.I /var/log/apache2/bethelgen-error.log, /var/log/apache2/bethelgen-access.log
+The Apache logs of the portal.
+.TP
+.I /var/log/auth.log
+The system login log, read by bethelgen-logsummary.sh.
+.TP
+.I /backup/bethelgen
+The backups (folder mode 700, files mode 600).
+.TP
+.I /root/bethelgen-reports
+The saved health and log summary reports (folder mode 700, files mode 600).
+.SH EXIT STATUS
+All scripts use the same codes:
+.TP
+.B 0
+Success. For bethelgen-health.sh, the server is healthy. For
+bethelgen-diskalert.sh, disk use is at or below the threshold.
+.TP
+.B 1
+Wrong usage, such as a missing or invalid argument. For
+bethelgen-restore.sh, also when the user cancels.
+.TP
+.B 2
+The script was not run as root.
+.TP
+.B 3
+A prerequisite is missing or wrong, such as the password file, a required
+command, the release archive, or a backup file. For bethelgen-install.sh,
+also when the application is already installed.
+.TP
+.B 4
+A step failed, such as installation, archiving, extraction, or saving a
+report.
+.TP
+.B 5
+A check failed: the final check after installing, the verification of a
+backup or a restore, a problem found by bethelgen-health.sh, or disk use
+above the threshold in bethelgen-diskalert.sh.
+.SH AUTHORS
+Apin, Kimberly N., BSIT 4A, Group 09 (BethelGen), Bicol University. Written
+with the help of Claude (Anthropic), an AI assistant.
+.SH SEE ALSO
+.BR tar (1),
+.BR mysqldump (1),
+.BR df (1),
+.BR free (1),
+.BR grep (1),
+.BR systemctl (1),
+.BR apache2ctl (8)
